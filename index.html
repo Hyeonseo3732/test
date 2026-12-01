@@ -1,0 +1,37 @@
+<script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyL2HziELglLJjxTyHp4TOudrtTBLK9W0yLPKGJWlxAxCkcwPyKczsus3K_KD4iRTFDfA/exec';
+    let ideasCache = [];
+
+    async function pickRandomIdea() {
+      const loading = document.getElementById('loadingMsg');
+      if (ideasCache.length === 0) {
+        loading.style.display = 'block';
+        try {
+          const res = await fetch(SCRIPT_URL);
+          ideasCache = await res.json();
+        } catch (err) {
+          alert('데이터를 불러오는 데 실패했습니다.');
+          loading.style.display = 'none';
+          return;
+        }
+        loading.style.display = 'none';
+      }
+
+      if (ideasCache.length === 0) {
+        alert('등록된 아이디어가 없습니다. 먼저 아이디어를 등록해 주세요!');
+        return;
+      }
+
+      const random = ideasCache[Math.floor(Math.random() * ideasCache.length)];
+      document.getElementById('modalCategory').innerText = random.category;
+      document.getElementById('modalTitle').innerText = random.title;
+      document.getElementById('modalDesc').innerText = random.description;
+      document.getElementById('modalDiff').innerText = random.difficulty;
+      document.getElementById('modalAuthor').innerText = random.author;
+      document.getElementById('resultModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('resultModal').style.display = 'none';
+    }
+  </script>
