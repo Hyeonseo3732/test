@@ -17,8 +17,7 @@ h1, h2 { margin-bottom: 1rem; color: #1e293b; }
 /* 버튼 & 폼 */
 .btn { background: #2563eb; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; display: inline-block; text-align: center; }
 .btn:hover { background: #1d4ed8; }
-.btn-outline { background: white; color: #2563eb; border: 2px solid #2563eb; }
-.btn-outline:hover { background: #eff6ff; }
+.btn:disabled { background: #94a3b8; cursor: not-allowed; }
 
 input, select, textarea { width: 100%; padding: 0.75rem; margin-top: 0.4rem; margin-bottom: 1rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
 
@@ -27,7 +26,7 @@ input, select, textarea { width: 100%; padding: 0.75rem; margin-top: 0.4rem; mar
 .stat-box { background: #eff6ff; padding: 1rem; border-radius: 10px; text-align: center; border: 1px solid #bfdbfe; }
 .stat-num { font-size: 1.8rem; font-weight: bold; color: #2563eb; }
 
-.idea-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.idea-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
 .idea-item { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; }
 .badge { display: inline-block; padding: 3px 8px; font-size: 0.8rem; border-radius: 20px; background: #e0e7ff; color: #3730a3; font-weight: bold; margin-bottom: 0.5rem; }
 
