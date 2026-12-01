@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>아이디어 뱅크 - 목록 및 통계</title>
+  <title>아이디어 & 토론 뱅크 - 목록 및 통계</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <nav>
     <div class="nav-container">
-      <a href="index.html" class="logo">💡 아이디어 뱅크</a>
+      <a href="index.html" class="logo">💡 아이디어 & 토론 뱅크</a>
       <div class="nav-links">
         <a href="index.html">랜덤 뽑기</a>
         <a href="list.html" class="active">전체 목록/통계</a>
@@ -21,19 +21,23 @@
   <div class="container">
     <!-- DB 활용 1: 통계 대시보드 -->
     <div class="card">
-      <h2>📊 실시간 아이디어 통계</h2>
+      <h2>📊 실시간 주제 통계</h2>
       <div class="stats-grid">
         <div class="stat-box">
-          <div>총 아이디어</div>
+          <div>전체 항목</div>
           <div class="stat-num" id="statTotal">0</div>
         </div>
         <div class="stat-box">
-          <div>코딩/개발</div>
+          <div>코딩</div>
           <div class="stat-num" id="statCoding">0</div>
         </div>
         <div class="stat-box">
           <div>그림/창작</div>
           <div class="stat-num" id="statArt">0</div>
+        </div>
+        <div class="stat-box">
+          <div>토론/딜레마</div>
+          <div class="stat-num" id="statDebate">0</div>
         </div>
         <div class="stat-box">
           <div>일상/기타</div>
@@ -44,13 +48,14 @@
 
     <!-- 상호작용(탭) & DB 활용 2(검색 및 목록 조회) -->
     <div class="card">
-      <h2>🔍 아이디어 탐색</h2>
+      <h2>🔍 탐색 및 검색</h2>
       <input type="text" id="searchInput" placeholder="제목이나 내용으로 검색하세요..." onkeyup="filterIdeas()">
       
       <div class="tabs">
         <button class="tab-btn active" onclick="setCategory('전체', this)">전체</button>
         <button class="tab-btn" onclick="setCategory('코딩', this)">코딩</button>
         <button class="tab-btn" onclick="setCategory('그림/창작', this)">그림/창작</button>
+        <button class="tab-btn" onclick="setCategory('토론/딜레마', this)">💬 토론/딜레마</button>
         <button class="tab-btn" onclick="setCategory('일상/기타', this)">일상/기타</button>
       </div>
 
@@ -80,6 +85,7 @@
       document.getElementById('statTotal').innerText = allIdeas.length;
       document.getElementById('statCoding').innerText = allIdeas.filter(i => i.category === '코딩').length;
       document.getElementById('statArt').innerText = allIdeas.filter(i => i.category === '그림/창작').length;
+      document.getElementById('statDebate').innerText = allIdeas.filter(i => i.category === '토론/딜레마').length;
       document.getElementById('statEtc').innerText = allIdeas.filter(i => i.category === '일상/기타').length;
     }
 
@@ -100,7 +106,7 @@
 
       const listEl = document.getElementById('ideaList');
       if (filtered.length === 0) {
-        listEl.innerHTML = '<p style="color:#64748b;">조건에 맞는 아이디어가 없습니다.</p>';
+        listEl.innerHTML = '<p style="color:#64748b;">조건에 맞는 항목이 없습니다.</p>';
         return;
       }
 
