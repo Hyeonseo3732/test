@@ -1,7 +1,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, sans-serif; }
 body { background-color: #f4f6f9; color: #333; line-height: 1.6; }
 
-/* 네비게이션 바 (페이지 이동 필수 조건) */
+/* 네비게이션 바 */
 nav { background: #2563eb; color: white; padding: 1rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
 .nav-container { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 .logo { font-size: 1.25rem; font-weight: bold; color: white; text-decoration: none; }
@@ -23,7 +23,7 @@ h1, h2 { margin-bottom: 1rem; color: #1e293b; }
 input, select, textarea { width: 100%; padding: 0.75rem; margin-top: 0.4rem; margin-bottom: 1rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
 
 /* 통계 & 그리드 (반응형) */
-.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 .stat-box { background: #eff6ff; padding: 1rem; border-radius: 10px; text-align: center; border: 1px solid #bfdbfe; }
 .stat-num { font-size: 1.8rem; font-weight: bold; color: #2563eb; }
 
