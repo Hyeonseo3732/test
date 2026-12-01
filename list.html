@@ -3,8 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>아이디어 & 토론 뱅크 - 목록 및 통계</title>
+  <title>아이디어 & 토론 뱅크 - 목록 및 토론</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .comment-section { margin-top: 1rem; border-top: 1px dashed #cbd5e1; padding-top: 0.75rem; }
+    .comment-list { background: #f8fafc; padding: 0.5rem 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.9rem; max-height: 120px; overflow-y: auto; }
+    .comment-item { border-bottom: 1px solid #e2e8f0; padding: 4px 0; color: #334155; }
+    .comment-item:last-child { border-bottom: none; }
+    .comment-form { display: flex; gap: 5px; margin-top: 5px; }
+    .comment-form input { margin-bottom: 0 !important; padding: 5px 8px; font-size: 0.9rem; }
+  </style>
 </head>
 <body>
   <nav>
@@ -19,36 +27,21 @@
   </nav>
 
   <div class="container">
-    <!-- DB 활용 1: 통계 대시보드 -->
+    <!-- 통계 대시보드 -->
     <div class="card">
       <h2>📊 실시간 주제 통계</h2>
       <div class="stats-grid">
-        <div class="stat-box">
-          <div>전체 항목</div>
-          <div class="stat-num" id="statTotal">0</div>
-        </div>
-        <div class="stat-box">
-          <div>코딩</div>
-          <div class="stat-num" id="statCoding">0</div>
-        </div>
-        <div class="stat-box">
-          <div>그림/창작</div>
-          <div class="stat-num" id="statArt">0</div>
-        </div>
-        <div class="stat-box">
-          <div>토론/딜레마</div>
-          <div class="stat-num" id="statDebate">0</div>
-        </div>
-        <div class="stat-box">
-          <div>일상/기타</div>
-          <div class="stat-num" id="statEtc">0</div>
-        </div>
+        <div class="stat-box"><div>전체 항목</div><div class="stat-num" id="statTotal">0</div></div>
+        <div class="stat-box"><div>코딩</div><div class="stat-num" id="statCoding">0</div></div>
+        <div class="stat-box"><div>그림/창작</div><div class="stat-num" id="statArt">0</div></div>
+        <div class="stat-box"><div>토론/딜레마</div><div class="stat-num" id="statDebate">0</div></div>
+        <div class="stat-box"><div>일상/기타</div><div class="stat-num" id="statEtc">0</div></div>
       </div>
     </div>
 
-    <!-- 상호작용(탭) & DB 활용 2(검색 및 목록 조회) -->
+    <!-- 탐색 및 댓글 참여 -->
     <div class="card">
-      <h2>🔍 탐색 및 검색</h2>
+      <h2>💬 게시글 및 토론장</h2>
       <input type="text" id="searchInput" placeholder="제목이나 내용으로 검색하세요..." onkeyup="filterIdeas()">
       
       <div class="tabs">
@@ -66,7 +59,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyL2HziELglLJjxTyHp4TOudrtTBLK9W0yLPKGJWlxAxCkcwPyKczsus3K_KD4iRTFDfA/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwHquaxaFg7S-kQ4isg5WJnBpIeCsCAy-i5KrieWRr-B46xu25b79zE7mx4rkWk-U83Fg/exec';
     let allIdeas = [];
     let currentCategory = '전체';
 
@@ -110,18 +103,73 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(item => `
-        <div class="idea-item">
-          <div>
-            <span class="badge">${item.category} · ${item.difficulty}</span>
-            <h3 style="margin-bottom:0.5rem;">${item.title}</h3>
-            <p style="font-size:0.95rem; color:#475569; margin-bottom:1rem;">${item.description}</p>
+      listEl.innerHTML = filtered.map(item => {
+        let commentsArr = [];
+        if (item.comments) {
+          commentsArr = String(item.comments).split('||');
+        }
+        const commentsHTML = commentsArr.length > 0 
+          ? commentsArr.map(c => `<div class="comment-item">💬 ${c}</div>`).join('')
+          : '<div class="comment-item" style="color:#94a3b8;">작성된 댓글이 없습니다. 첫 댓글을 남겨보세요!</div>';
+
+        return `
+          <div class="idea-item">
+            <div>
+              <span class="badge">${item.category} · ${item.difficulty}</span>
+              <h3 style="margin-bottom:0.5rem;">${item.title}</h3>
+              <p style="font-size:0.95rem; color:#475569; margin-bottom:1rem;">${item.description}</p>
+            </div>
+            <div>
+              <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:0.5rem;">
+                작성자: ${item.author} | ${String(item.date).slice(0, 10)}
+              </div>
+              
+              <div class="comment-section">
+                <div class="comment-list">${commentsHTML}</div>
+                <div class="comment-form">
+                  <input type="text" id="writer_${item.rowIndex}" placeholder="닉네임" style="width: 30%;">
+                  <input type="text" id="text_${item.rowIndex}" placeholder="댓글 입력..." style="width: 50%;">
+                  <button class="btn" style="padding: 5px 10px; font-size: 0.85rem; width: 20%;" onclick="addComment(${item.rowIndex}, this)">등록</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div style="font-size:0.8rem; color:#94a3b8; border-top:1px solid #f1f5f9; padding-top:0.5rem;">
-            작성자: ${item.author} | ${String(item.date).slice(0, 10)}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    async function addComment(rowIndex, btnElement) {
+      const writerInput = document.getElementById(`writer_${rowIndex}`);
+      const textInput = document.getElementById(`text_${rowIndex}`);
+      
+      const author = writerInput.value.trim() || '익명';
+      const comment = textInput.value.trim();
+
+      if (!comment) {
+        alert('댓글 내용을 입력해주세요!');
+        return;
+      }
+
+      btnElement.disabled = true;
+      btnElement.innerText = '...';
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            type: 'add_comment',
+            rowIndex: rowIndex,
+            author: author,
+            comment: comment
+          })
+        });
+        alert('댓글이 등록되었습니다!');
+        loadIdeas();
+      } catch (err) {
+        alert('댓글 등록 중 오류가 발생했습니다.');
+        btnElement.disabled = false;
+        btnElement.innerText = '등록';
+      }
     }
 
     loadIdeas();
