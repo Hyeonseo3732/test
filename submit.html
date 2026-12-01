@@ -54,7 +54,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyL2HziELglLJjxTyHp4TOudrtTBLK9W0yLPKGJWlxAxCkcwPyKczsus3K_KD4iRTFDfA/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwHquaxaFg7S-kQ4isg5WJnBpIeCsCAy-i5KrieWRr-B46xu25b79zE7mx4rkWk-U83Fg/exec';
 
     document.getElementById('ideaForm').addEventListener('submit', async function(e) {
       e.preventDefault();
@@ -63,6 +63,7 @@
       btn.innerText = '저장 중입니다...';
 
       const payload = {
+        type: 'new_post',
         category: document.getElementById('category').value,
         title: document.getElementById('title').value,
         description: document.getElementById('description').value,
