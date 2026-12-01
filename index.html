@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>아이디어 뱅크 - 홈</title>
+  <title>아이디어 & 토론 뱅크 - 홈</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <nav>
     <div class="nav-container">
-      <a href="index.html" class="logo">💡 아이디어 뱅크</a>
+      <a href="index.html" class="logo">💡 아이디어 & 토론 뱅크</a>
       <div class="nav-links">
         <a href="index.html" class="active">랜덤 뽑기</a>
         <a href="list.html">전체 목록/통계</a>
@@ -20,18 +20,18 @@
 
   <div class="container">
     <div class="card" style="text-align: center; padding: 3rem 1.5rem;">
-      <h1>오늘 뭐 할지 고민되시나요?</h1>
-      <p style="color: #64748b; margin-bottom: 2rem;">구글 시트에 저장된 다양한 창작·프로젝트 아이디어를 무작위로 추천해 드립니다!</p>
+      <h1>오늘 뭐 할지, 어떤 주제로 토론할지 고민되시나요?</h1>
+      <p style="color: #64748b; margin-bottom: 2rem;">구글 시트에 저장된 창작 아이디어와 흥미진진한 토론 딜레마를 무작위로 추천해 드립니다!</p>
       
-      <button class="btn" onclick="pickRandomIdea()" id="pickBtn">🎲 랜덤 아이디어 뽑기</button>
+      <button class="btn" onclick="pickRandomIdea()" id="pickBtn">🎲 랜덤 아이디어/토론 뽑기</button>
       <p id="loadingMsg" style="margin-top: 1rem; color: #2563eb; display: none;">데이터를 불러오는 중...</p>
     </div>
 
     <div class="card">
       <h2>📌 사이트 이용 안내</h2>
-      <p>• <strong>랜덤 뽑기:</strong> 버튼을 누르면 팝업창으로 오늘의 추천 아이디어가 나타납니다.</p>
-      <p>• <strong>전체 목록/통계:</strong> 등록된 아이디어 개수 통계와 카테고리별 검색 기능을 제공합니다.</p>
-      <p>• <strong>아이디어 등록:</strong> 나만의 번뜩이는 아이디어를 실시간 DB(구글 시트)에 저장할 수 있습니다.</p>
+      <p>• <strong>랜덤 뽑기:</strong> 버튼을 누르면 팝업창으로 오늘의 추천 주제나 아이디어가 나타납니다.</p>
+      <p>• <strong>전체 목록/통계:</strong> 등록된 주제 개수 통계와 카테고리별 검색·필터링 기능을 제공합니다.</p>
+      <p>• <strong>아이디어 등록:</strong> 나만의 번뜩이는 아이디어나 토론 주제를 실시간 DB(구글 시트)에 저장할 수 있습니다.</p>
     </div>
   </div>
 
@@ -40,7 +40,7 @@
     <div class="modal-content">
       <button class="close-btn" onclick="closeModal()">&times;</button>
       <span class="badge" id="modalCategory">카테고리</span>
-      <h2 id="modalTitle">아이디어 제목</h2>
+      <h2 id="modalTitle">제목</h2>
       <p id="modalDesc" style="margin: 1rem 0; color: #475569;">상세 설명</p>
       <p style="font-size: 0.9rem; color: #64748b;">난이도: <strong id="modalDiff">보통</strong> | 작성자: <span id="modalAuthor">익명</span></p>
       <div style="margin-top: 1.5rem; text-align: right;">
@@ -69,7 +69,7 @@
       }
 
       if (ideasCache.length === 0) {
-        alert('등록된 아이디어가 없습니다. 먼저 아이디어를 등록해 주세요!');
+        alert('등록된 데이터가 없습니다. 먼저 아이디어를 등록해 주세요!');
         return;
       }
 
