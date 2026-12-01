@@ -5,14 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>아이디어 & 토론 뱅크 - 목록 및 토론</title>
   <link rel="stylesheet" href="style.css">
-  <style>
-    .comment-section { margin-top: 1rem; border-top: 1px dashed #cbd5e1; padding-top: 0.75rem; }
-    .comment-list { background: #f8fafc; padding: 0.5rem 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.9rem; max-height: 120px; overflow-y: auto; }
-    .comment-item { border-bottom: 1px solid #e2e8f0; padding: 4px 0; color: #334155; }
-    .comment-item:last-child { border-bottom: none; }
-    .comment-form { display: flex; gap: 5px; margin-top: 5px; }
-    .comment-form input { margin-bottom: 0 !important; padding: 5px 8px; font-size: 0.9rem; }
-  </style>
 </head>
 <body>
   <nav>
@@ -29,23 +21,23 @@
   <div class="container">
     <!-- 통계 대시보드 -->
     <div class="card">
-      <h2>📊 실시간 주제 통계</h2>
+      <h2>📊 실시간 아이디어 & 토론 통계</h2>
       <div class="stats-grid">
-        <div class="stat-box"><div>전체 항목</div><div class="stat-num" id="statTotal">0</div></div>
-        <div class="stat-box"><div>코딩</div><div class="stat-num" id="statCoding">0</div></div>
-        <div class="stat-box"><div>그림/창작</div><div class="stat-num" id="statArt">0</div></div>
-        <div class="stat-box"><div>토론/딜레마</div><div class="stat-num" id="statDebate">0</div></div>
-        <div class="stat-box"><div>일상/기타</div><div class="stat-num" id="statEtc">0</div></div>
+        <div class="stat-box"><div class="stat-label">전체 게시글</div><div class="stat-num" id="statTotal">0</div></div>
+        <div class="stat-box"><div class="stat-label">코딩</div><div class="stat-num" id="statCoding">0</div></div>
+        <div class="stat-box"><div class="stat-label">그림/창작</div><div class="stat-num" id="statArt">0</div></div>
+        <div class="stat-box"><div class="stat-label">토론/딜레마</div><div class="stat-num" id="statDebate">0</div></div>
+        <div class="stat-box"><div class="stat-label">총 인용 수</div><div class="stat-num" id="statQuotes" style="color:#059669;">0</div></div>
       </div>
     </div>
 
-    <!-- 탐색 및 댓글 참여 -->
+    <!-- 탐색 및 게시판 -->
     <div class="card">
-      <h2>💬 게시글 및 토론장</h2>
-      <input type="text" id="searchInput" placeholder="제목이나 내용으로 검색하세요..." onkeyup="filterIdeas()">
+      <h2>💬 아이디어 게시판 및 토론장</h2>
+      <input type="text" id="searchInput" placeholder="제목, 내용, 인용된 원본 제목으로 검색하세요..." onkeyup="filterIdeas()">
       
       <div class="tabs">
-        <button class="tab-btn active" onclick="setCategory('전체', this)">전체</button>
+        <button class="tab-btn active" id="tab-all" onclick="setCategory('전체', this)">전체</button>
         <button class="tab-btn" onclick="setCategory('코딩', this)">코딩</button>
         <button class="tab-btn" onclick="setCategory('그림/창작', this)">그림/창작</button>
         <button class="tab-btn" onclick="setCategory('토론/딜레마', this)">💬 토론/딜레마</button>
@@ -53,13 +45,13 @@
       </div>
 
       <div id="ideaList" class="idea-grid">
-        <p>구글 시트에서 데이터를 불러오는 중입니다...</p>
+        <p style="color:#64748b;">구글 시트에서 데이터를 불러오는 중입니다...</p>
       </div>
     </div>
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz0-3qdPp2GvyY3nJmIueAMXqb4h_6Ntbbzfo5alt4UqGx5PQQNZv-g0mxpBSMv0-Gkdg/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyx4SqpIwD99bmSJ6H56C8bDphK7_3nwRQmITAyIbu0rPmX5Job09_HmCxZ7DVVDQ68RA/exec';
     let allIdeas = [];
     let currentCategory = '전체';
 
@@ -70,7 +62,7 @@
         updateStats();
         filterIdeas();
       } catch (err) {
-        document.getElementById('ideaList').innerHTML = '<p>데이터 로딩 오류! URL을 확인해주세요.</p>';
+        document.getElementById('ideaList').innerHTML = '<p style="color:#ef4444;">데이터 로딩 오류가 발생했습니다. URL을 확인해주세요.</p>';
       }
     }
 
@@ -79,7 +71,9 @@
       document.getElementById('statCoding').innerText = allIdeas.filter(i => i.category === '코딩').length;
       document.getElementById('statArt').innerText = allIdeas.filter(i => i.category === '그림/창작').length;
       document.getElementById('statDebate').innerText = allIdeas.filter(i => i.category === '토론/딜레마').length;
-      document.getElementById('statEtc').innerText = allIdeas.filter(i => i.category === '일상/기타').length;
+      
+      const totalQuotes = allIdeas.reduce((sum, item) => sum + (Number(item.quotes) || 0), 0);
+      document.getElementById('statQuotes').innerText = totalQuotes;
     }
 
     function setCategory(cat, btn) {
@@ -93,7 +87,9 @@
       const keyword = document.getElementById('searchInput').value.toLowerCase();
       const filtered = allIdeas.filter(item => {
         const matchCat = (currentCategory === '전체') || (item.category === currentCategory);
-        const matchText = String(item.title).toLowerCase().includes(keyword) || String(item.description).toLowerCase().includes(keyword);
+        const matchText = String(item.title).toLowerCase().includes(keyword) || 
+                          String(item.description).toLowerCase().includes(keyword) ||
+                          String(item.citedFrom || '').toLowerCase().includes(keyword);
         return matchCat && matchText;
       });
 
@@ -104,32 +100,63 @@
       }
 
       listEl.innerHTML = filtered.map(item => {
-        let commentsArr = [];
-        if (item.comments) {
-          commentsArr = String(item.comments).split('||');
+        const reports = Number(item.reports) || 0;
+        const quotesCount = Number(item.quotes) || 0;
+        
+        if (reports >= 3) {
+          return `
+            <div class="idea-item" style="background: #f8fafc; border-color: #cbd5e1;">
+              <div>
+                <span class="badge" style="background:#cbd5e1; color:#475569;">블라인드 처리됨</span>
+                <h3 style="color: #64748b; margin-top: 0.75rem; font-size: 1rem;">🚨 신고가 누적되어 숨겨진 게시물입니다.</h3>
+              </div>
+            </div>
+          `;
         }
+
+        // 인용된 아이디어 표시 박스
+        const citedHTML = item.citedFrom ? `
+          <div class="cited-box">
+            <span>📌 인용된 아이디어: <strong>${escapeHtml(item.citedFrom)}</strong></span>
+            <button class="btn-go-origin" onclick="goToOrigin('${escapeAttr(item.citedFrom)}')">원본 가기 ↗</button>
+          </div>
+        ` : '';
+
+        // 댓글 목록
+        let commentsArr = item.comments ? String(item.comments).split('||') : [];
         const commentsHTML = commentsArr.length > 0 
-          ? commentsArr.map(c => `<div class="comment-item">💬 ${c}</div>`).join('')
-          : '<div class="comment-item" style="color:#94a3b8;">작성된 댓글이 없습니다. 첫 댓글을 남겨보세요!</div>';
+          ? commentsArr.map(c => `<div class="comment-item">💬 ${escapeHtml(c)}</div>`).join('')
+          : '<div class="comment-item" style="color:#94a3b8;">아직 댓글이 없습니다. 첫 의견을 남겨보세요!</div>';
 
         return `
-          <div class="idea-item">
+          <div class="idea-item" id="card_${item.rowIndex}" data-title="${escapeAttr(item.title)}">
             <div>
-              <span class="badge">${item.category} · ${item.difficulty}</span>
-              <h3 style="margin-bottom:0.5rem;">${item.title}</h3>
-              <p style="font-size:0.95rem; color:#475569; margin-bottom:1rem;">${item.description}</p>
+              <div class="card-header">
+                <span class="badge">${item.category} · ${item.difficulty}</span>
+                <span class="quote-count-badge" title="다른 글에서 이 아이디어를 인용한 횟수">🔗 ${quotesCount}회 인용됨</span>
+              </div>
+
+              ${citedHTML}
+
+              <h3 class="idea-title">${escapeHtml(item.title)}</h3>
+              <p class="idea-desc">${escapeHtml(item.description)}</p>
             </div>
+
             <div>
-              <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:0.5rem;">
-                작성자: ${item.author} | ${String(item.date).slice(0, 10)}
+              <div class="post-meta">
+                <span>✍️ ${escapeHtml(item.author)} · ${String(item.date).slice(0, 10)}</span>
+                <div class="action-btns">
+                  <button class="btn-quote" onclick="quoteIdea('${escapeAttr(item.title)}')">🔗 인용하기</button>
+                  <button class="report-btn" onclick="reportPost(${item.rowIndex})">🚨 신고 (${reports})</button>
+                </div>
               </div>
               
               <div class="comment-section">
                 <div class="comment-list">${commentsHTML}</div>
                 <div class="comment-form">
-                  <input type="text" id="writer_${item.rowIndex}" placeholder="닉네임" style="width: 30%;">
-                  <input type="text" id="text_${item.rowIndex}" placeholder="댓글 입력..." style="width: 50%;">
-                  <button class="btn" style="padding: 5px 10px; font-size: 0.85rem; width: 20%;" onclick="addComment(${item.rowIndex}, this)">등록</button>
+                  <input type="text" id="writer_${item.rowIndex}" placeholder="닉네임" style="width: 28%;">
+                  <input type="text" id="text_${item.rowIndex}" placeholder="댓글 입력..." style="width: 52%;">
+                  <button class="btn" style="padding: 6px 10px; font-size: 0.85rem; width: 20%;" onclick="addComment(${item.rowIndex}, this)">등록</button>
                 </div>
               </div>
             </div>
@@ -138,10 +165,37 @@
       }).join('');
     }
 
+    // 인용하기 버튼 클릭 시 등록 페이지로 이동
+    function quoteIdea(title) {
+      location.href = `submit.html?cited=${encodeURIComponent(title)}`;
+    }
+
+    // 원본 가기 버튼 클릭 시 전체 탭으로 전환 후 해당 원본 카드로 스크롤 & 강조
+    function goToOrigin(originTitle) {
+      document.getElementById('searchInput').value = '';
+      setCategory('전체', document.getElementById('tab-all'));
+
+      setTimeout(() => {
+        const cards = document.querySelectorAll('.idea-item');
+        let found = false;
+        cards.forEach(card => {
+          card.classList.remove('highlight-card');
+          if (card.getAttribute('data-title') === originTitle) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('highlight-card');
+            setTimeout(() => card.classList.remove('highlight-card'), 3000);
+            found = true;
+          }
+        });
+        if (!found) {
+          alert('원본 게시글이 삭제되었거나 블라인드 처리되어 찾을 수 없습니다.');
+        }
+      }, 100);
+    }
+
     async function addComment(rowIndex, btnElement) {
       const writerInput = document.getElementById(`writer_${rowIndex}`);
       const textInput = document.getElementById(`text_${rowIndex}`);
-      
       const author = writerInput.value.trim() || '익명';
       const comment = textInput.value.trim();
 
@@ -163,13 +217,39 @@
             comment: comment
           })
         });
-        alert('댓글이 등록되었습니다!');
         loadIdeas();
       } catch (err) {
         alert('댓글 등록 중 오류가 발생했습니다.');
         btnElement.disabled = false;
         btnElement.innerText = '등록';
       }
+    }
+
+    async function reportPost(rowIndex) {
+      if (!confirm('이 게시글을 신고하시겠습니까? (신고 3회 누적 시 자동 블라인드 됩니다)')) return;
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            type: 'report_post',
+            rowIndex: rowIndex
+          })
+        });
+        alert('신고가 접수되었습니다.');
+        loadIdeas();
+      } catch (err) {
+        alert('신고 처리 중 오류가 발생했습니다.');
+      }
+    }
+
+    // 특수문자 깨짐 방지 유틸리티
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeAttr(text) {
+      if (!text) return '';
+      return String(text).replace(/'/g, "\\'").replace(/"/g, "&quot;");
     }
 
     loadIdeas();
