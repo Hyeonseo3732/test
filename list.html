@@ -27,6 +27,7 @@
         <div class="stat-box"><div class="stat-label">코딩</div><div class="stat-num" id="statCoding">0</div></div>
         <div class="stat-box"><div class="stat-label">그림/창작</div><div class="stat-num" id="statArt">0</div></div>
         <div class="stat-box"><div class="stat-label">토론/딜레마</div><div class="stat-num" id="statDebate">0</div></div>
+        <div class="stat-box"><div class="stat-label">일상/기타</div><div class="stat-num" id="statLife">0</div></div>
         <div class="stat-box"><div class="stat-label">총 인용 수</div><div class="stat-num" id="statQuotes" style="color:#059669;">0</div></div>
       </div>
     </div>
@@ -71,6 +72,7 @@
       document.getElementById('statCoding').innerText = allIdeas.filter(i => i.category === '코딩').length;
       document.getElementById('statArt').innerText = allIdeas.filter(i => i.category === '그림/창작').length;
       document.getElementById('statDebate').innerText = allIdeas.filter(i => i.category === '토론/딜레마').length;
+      document.getElementById('statLife').innerText = allIdeas.filter(i => i.category === '일상/기타').length;
       
       const totalQuotes = allIdeas.reduce((sum, item) => sum + (Number(item.quotes) || 0), 0);
       document.getElementById('statQuotes').innerText = totalQuotes;
