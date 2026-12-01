@@ -1,0 +1,60 @@
+<script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyL2HziELglLJjxTyHp4TOudrtTBLK9W0yLPKGJWlxAxCkcwPyKczsus3K_KD4iRTFDfA/exec';
+    let allIdeas = [];
+    let currentCategory = '전체';
+
+    async function loadIdeas() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        allIdeas = await res.json();
+        updateStats();
+        filterIdeas();
+      } catch (err) {
+        document.getElementById('ideaList').innerHTML = '<p>데이터 로딩 오류! URL을 확인해주세요.</p>';
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').innerText = allIdeas.length;
+      document.getElementById('statCoding').innerText = allIdeas.filter(i => i.category === '코딩').length;
+      document.getElementById('statArt').innerText = allIdeas.filter(i => i.category === '그림/창작').length;
+      document.getElementById('statEtc').innerText = allIdeas.filter(i => i.category === '일상/기타').length;
+    }
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterIdeas();
+    }
+
+    function filterIdeas() {
+      const keyword = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allIdeas.filter(item => {
+        const matchCat = (currentCategory === '전체') || (item.category === currentCategory);
+        const matchText = String(item.title).toLowerCase().includes(keyword) || String(item.description).toLowerCase().includes(keyword);
+        return matchCat && matchText;
+      });
+
+      const listEl = document.getElementById('ideaList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<p style="color:#64748b;">조건에 맞는 아이디어가 없습니다.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => `
+        <div class="idea-item">
+          <div>
+            <span class="badge">${item.category} · ${item.difficulty}</span>
+            <h3 style="margin-bottom:0.5rem;">${item.title}</h3>
+            <p style="font-size:0.95rem; color:#475569; margin-bottom:1rem;">${item.description}</p>
+          </div>
+          <div style="font-size:0.8rem; color:#94a3b8; border-top:1px solid #f1f5f9; padding-top:0.5rem;">
+            작성자: ${item.author} | ${String(item.date).slice(0, 10)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    loadIdeas();
+  </script>
