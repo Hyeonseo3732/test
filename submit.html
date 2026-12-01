@@ -23,6 +23,12 @@
       <h2>✍️ 새 아이디어 / 토론 주제 등록하기</h2>
       <p style="color:#64748b; margin-bottom:1.5rem;">입력한 내용은 구글 스프레드시트(DB)에 실시간으로 저장됩니다.</p>
       
+      <!-- 인용 중일 때 나타나는 안내 배너 -->
+      <div id="quoteBanner" style="background: #eff6ff; border: 1px solid #93c5fd; padding: 12px 16px; border-radius: 10px; margin-bottom: 1.5rem; display: none; color: #1e40af; justify-content: space-between; align-items: center;">
+        <span>📌 <strong id="citedTitleText"></strong> 아이디어를 인용하여 작성 중입니다.</span>
+        <button type="button" onclick="cancelQuote()" style="background:none; border:none; cursor:pointer; color:#dc2626; font-weight:800; font-size:0.9rem;">✕ 인용 취소</button>
+      </div>
+
       <form id="ideaForm">
         <label>카테고리 *</label>
         <select id="category" required>
@@ -33,10 +39,10 @@
         </select>
 
         <label>제목 *</label>
-        <input type="text" id="title" placeholder="예: 인공지능 저작권 허용해야 할까?" required>
+        <input type="text" id="title" placeholder="새로운 아이디어나 토론 주제의 제목을 입력하세요" required>
 
         <label>상세 설명 *</label>
-        <textarea id="description" rows="4" placeholder="아이디어 내용이나 토론해 볼 쟁점을 구체적으로 적어주세요." required></textarea>
+        <textarea id="description" rows="5" placeholder="아이디어의 구체적인 내용이나 기존 아이디어를 어떻게 발전시켰는지 적어주세요." required></textarea>
 
         <label>난이도</label>
         <select id="difficulty">
@@ -48,13 +54,32 @@
         <label>작성자 (닉네임)</label>
         <input type="text" id="author" placeholder="미입력 시 '익명'으로 등록됩니다">
 
-        <button type="submit" class="btn" id="submitBtn" style="width:100%;">구글 시트에 저장하기</button>
+        <button type="submit" class="btn" id="submitBtn" style="width:100%; margin-top: 0.5rem;">구글 시트에 저장하기</button>
       </form>
     </div>
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz0-3qdPp2GvyY3nJmIueAMXqb4h_6Ntbbzfo5alt4UqGx5PQQNZv-g0mxpBSMv0-Gkdg/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyx4SqpIwD99bmSJ6H56C8bDphK7_3nwRQmITAyIbu0rPmX5Job09_HmCxZ7DVVDQ68RA/exec';
+    let citedTarget = '';
+
+    // URL 파라미터에 ?cited=제목 이 있으면 인용 배너 활성화
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const cited = urlParams.get('cited');
+      if (cited) {
+        citedTarget = cited;
+        document.getElementById('citedTitleText').innerText = `"${cited}"`;
+        document.getElementById('quoteBanner').style.display = 'flex';
+      }
+    });
+
+    function cancelQuote() {
+      citedTarget = '';
+      document.getElementById('quoteBanner').style.display = 'none';
+      // 주소창 파라미터 제거
+      window.history.replaceState({}, document.title, 'submit.html');
+    }
 
     document.getElementById('ideaForm').addEventListener('submit', async function(e) {
       e.preventDefault();
@@ -68,7 +93,8 @@
         title: document.getElementById('title').value,
         description: document.getElementById('description').value,
         difficulty: document.getElementById('difficulty').value,
-        author: document.getElementById('author').value
+        author: document.getElementById('author').value,
+        citedFrom: citedTarget
       };
 
       try {
