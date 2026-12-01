@@ -1,4 +1,58 @@
-<script>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>아이디어 뱅크 - 아이디어 등록</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <div class="nav-container">
+      <a href="index.html" class="logo">💡 아이디어 뱅크</a>
+      <div class="nav-links">
+        <a href="index.html">랜덤 뽑기</a>
+        <a href="list.html">전체 목록/통계</a>
+        <a href="submit.html" class="active">아이디어 등록</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <h2>✍️ 새 아이디어 등록하기</h2>
+      <p style="color:#64748b; margin-bottom:1.5rem;">입력한 내용은 구글 스프레드시트(DB)에 실시간으로 저장됩니다.</p>
+      
+      <form id="ideaForm">
+        <label>카테고리 *</label>
+        <select id="category" required>
+          <option value="코딩">코딩</option>
+          <option value="그림/창작">그림/창작</option>
+          <option value="일상/기타">일상/기타</option>
+        </select>
+
+        <label>아이디어 제목 *</label>
+        <input type="text" id="title" placeholder="예: 나만의 단어장 웹사이트 만들기" required>
+
+        <label>상세 설명 *</label>
+        <textarea id="description" rows="4" placeholder="아이디어에 대한 구체적인 설명을 적어주세요." required></textarea>
+
+        <label>난이도</label>
+        <select id="difficulty">
+          <option value="쉬움">쉬움</option>
+          <option value="보통" selected>보통</option>
+          <option value="어려움">어려움</option>
+        </select>
+
+        <label>작성자 (닉네임)</label>
+        <input type="text" id="author" placeholder="미입력 시 '익명'으로 등록됩니다">
+
+        <button type="submit" class="btn" id="submitBtn" style="width:100%;">구글 시트에 저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyL2HziELglLJjxTyHp4TOudrtTBLK9W0yLPKGJWlxAxCkcwPyKczsus3K_KD4iRTFDfA/exec';
 
     document.getElementById('ideaForm').addEventListener('submit', async function(e) {
@@ -29,3 +83,5 @@
       }
     });
   </script>
+</body>
+</html>
