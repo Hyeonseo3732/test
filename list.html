@@ -11,7 +11,7 @@
     <div class="nav-container">
       <a href="index.html" class="logo">💡 아이디어 & 토론 뱅크</a>
       <div class="nav-links">
-        <a href="index.html">랜덤 뽑기</a>
+        <a href="index.html">홈 · 랜덤 뽑기</a>
         <a href="list.html" class="active">전체 목록/통계</a>
         <a href="submit.html">아이디어 등록</a>
       </div>
@@ -40,7 +40,7 @@
         <button class="tab-btn active" id="tab-all" onclick="setCategory('전체', this)">전체</button>
         <button class="tab-btn" onclick="setCategory('코딩', this)">코딩</button>
         <button class="tab-btn" onclick="setCategory('그림/창작', this)">그림/창작</button>
-        <button class="tab-btn" onclick="setCategory('토론/딜레마', this)">💬 토론/딜레마</button>
+        <button class="tab-btn" onclick="setCategory('토론/딜레마', this)">토론/딜레마</button>
         <button class="tab-btn" onclick="setCategory('일상/기타', this)">일상/기타</button>
       </div>
 
@@ -101,6 +101,7 @@
 
       listEl.innerHTML = filtered.map(item => {
         const reports = Number(item.reports) || 0;
+        const rowIndex = Number(item.rowIndex) || 0; // 숫자만 사용(HTML 삽입 방지)
         const quotesCount = Number(item.quotes) || 0;
         
         if (reports >= 3) {
@@ -118,7 +119,7 @@
         const citedHTML = item.citedFrom ? `
           <div class="cited-box">
             <span>📌 인용된 아이디어: <strong>${escapeHtml(item.citedFrom)}</strong></span>
-            <button class="btn-go-origin" onclick="goToOrigin('${escapeAttr(item.citedFrom)}')">원본 가기 ↗</button>
+            <button class="btn-go-origin" data-origin="${escapeHtml(item.citedFrom)}">원본 가기 ↗</button>
           </div>
         ` : '';
 
@@ -129,10 +130,10 @@
           : '<div class="comment-item" style="color:#94a3b8;">아직 댓글이 없습니다. 첫 의견을 남겨보세요!</div>';
 
         return `
-          <div class="idea-item" id="card_${item.rowIndex}" data-title="${escapeAttr(item.title)}">
+          <div class="idea-item" id="card_${rowIndex}" data-title="${escapeHtml(item.title)}">
             <div>
               <div class="card-header">
-                <span class="badge">${item.category} · ${item.difficulty}</span>
+                <span class="badge">${escapeHtml(item.category)} · ${escapeHtml(item.difficulty)}</span>
                 <span class="quote-count-badge" title="다른 글에서 이 아이디어를 인용한 횟수">🔗 ${quotesCount}회 인용됨</span>
               </div>
 
@@ -144,25 +145,40 @@
 
             <div>
               <div class="post-meta">
-                <span>✍️ ${escapeHtml(item.author)} · ${String(item.date).slice(0, 10)}</span>
+                <span>✍️ ${escapeHtml(item.author)} · ${escapeHtml(String(item.date || '').slice(0, 10))}</span>
                 <div class="action-btns">
-                  <button class="btn-quote" onclick="quoteIdea('${escapeAttr(item.title)}')">🔗 인용하기</button>
-                  <button class="report-btn" onclick="reportPost(${item.rowIndex})">🚨 신고 (${reports})</button>
+                  <button class="btn-quote" data-title="${escapeHtml(item.title)}">🔗 인용하기</button>
+                  <button class="report-btn" data-row="${rowIndex}"${hasReported(rowIndex) ? ' disabled title="이미 신고한 글입니다"' : ''}>🚨 신고 (${reports})</button>
                 </div>
               </div>
               
               <div class="comment-section">
                 <div class="comment-list">${commentsHTML}</div>
                 <div class="comment-form">
-                  <input type="text" id="writer_${item.rowIndex}" placeholder="닉네임" style="width: 28%;">
-                  <input type="text" id="text_${item.rowIndex}" placeholder="댓글 입력..." style="width: 52%;">
-                  <button class="btn" style="padding: 6px 10px; font-size: 0.85rem; width: 20%;" onclick="addComment(${item.rowIndex}, this)">등록</button>
+                  <input type="text" id="writer_${rowIndex}" placeholder="닉네임" style="width: 28%;">
+                  <input type="text" id="text_${rowIndex}" placeholder="댓글 입력..." style="width: 52%;">
+                  <button class="btn" style="padding: 6px 10px; font-size: 0.85rem; width: 20%;" data-row="${rowIndex}">등록</button>
                 </div>
               </div>
             </div>
           </div>
         `;
       }).join('');
+
+      // 버튼 동작은 문자열 onclick 대신 여기서 연결(제목에 특수문자가 있어도 안전)
+      listEl.querySelectorAll('.btn-quote').forEach(b => b.addEventListener('click', () => quoteIdea(b.dataset.title)));
+      listEl.querySelectorAll('.btn-go-origin').forEach(b => b.addEventListener('click', () => goToOrigin(b.dataset.origin)));
+      listEl.querySelectorAll('.report-btn').forEach(b => b.addEventListener('click', () => reportPost(Number(b.dataset.row))));
+      listEl.querySelectorAll('.comment-form .btn').forEach(b => b.addEventListener('click', () => addComment(Number(b.dataset.row), b)));
+    }
+
+    // 신고는 이 브라우저에서 글마다 한 번만(같은 사람이 여러 번 눌러 블라인드시키는 것 방지)
+    function reportedList() {
+      try { return JSON.parse(localStorage.getItem('reportedPosts') || '[]'); } catch (e) { return []; }
+    }
+    function hasReported(rowIndex) { return reportedList().includes(rowIndex); }
+    function markReported(rowIndex) {
+      try { const l = reportedList(); if (!l.includes(rowIndex)) { l.push(rowIndex); localStorage.setItem('reportedPosts', JSON.stringify(l)); } } catch (e) {}
     }
 
     // 인용하기 버튼 클릭 시 등록 페이지로 이동
@@ -197,7 +213,7 @@
       const writerInput = document.getElementById(`writer_${rowIndex}`);
       const textInput = document.getElementById(`text_${rowIndex}`);
       const author = writerInput.value.trim() || '익명';
-      const comment = textInput.value.trim();
+      const comment = textInput.value.trim().replace(/\|\|/g, '|').slice(0, 300); // '||'는 댓글 구분자라 한 글자로 바꿈
 
       if (!comment) {
         alert('댓글 내용을 입력해주세요!');
@@ -226,6 +242,7 @@
     }
 
     async function reportPost(rowIndex) {
+      if (hasReported(rowIndex)) { alert('이미 신고한 게시글입니다.'); return; }
       if (!confirm('이 게시글을 신고하시겠습니까? (신고 3회 누적 시 자동 블라인드 됩니다)')) return;
       try {
         await fetch(SCRIPT_URL, {
@@ -235,6 +252,7 @@
             rowIndex: rowIndex
           })
         });
+        markReported(rowIndex);
         alert('신고가 접수되었습니다.');
         loadIdeas();
       } catch (err) {
@@ -245,7 +263,7 @@
     // 특수문자 깨짐 방지 유틸리티
     function escapeHtml(text) {
       if (!text) return '';
-      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
     function escapeAttr(text) {
       if (!text) return '';

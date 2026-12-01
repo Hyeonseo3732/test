@@ -11,7 +11,7 @@
     <div class="nav-container">
       <a href="index.html" class="logo">💡 아이디어 & 토론 뱅크</a>
       <div class="nav-links">
-        <a href="index.html">랜덤 뽑기</a>
+        <a href="index.html">홈 · 랜덤 뽑기</a>
         <a href="list.html">전체 목록/통계</a>
         <a href="submit.html" class="active">아이디어 등록</a>
       </div>
@@ -39,10 +39,10 @@
         </select>
 
         <label>제목 *</label>
-        <input type="text" id="title" placeholder="새로운 아이디어나 토론 주제의 제목을 입력하세요" required>
+        <input type="text" id="title" maxlength="80" placeholder="새로운 아이디어나 토론 주제의 제목을 입력하세요" required>
 
         <label>상세 설명 *</label>
-        <textarea id="description" rows="5" placeholder="아이디어의 구체적인 내용이나 기존 아이디어를 어떻게 발전시켰는지 적어주세요." required></textarea>
+        <textarea id="description" rows="5" maxlength="1000" placeholder="아이디어의 구체적인 내용이나 기존 아이디어를 어떻게 발전시켰는지 적어주세요." required></textarea>
 
         <label>난이도</label>
         <select id="difficulty">
@@ -52,7 +52,7 @@
         </select>
 
         <label>작성자 (닉네임)</label>
-        <input type="text" id="author" placeholder="미입력 시 '익명'으로 등록됩니다">
+        <input type="text" id="author" maxlength="20" placeholder="미입력 시 '익명'으로 등록됩니다">
 
         <button type="submit" class="btn" id="submitBtn" style="width:100%; margin-top: 0.5rem;">구글 시트에 저장하기</button>
       </form>
