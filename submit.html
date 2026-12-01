@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>아이디어 뱅크 - 아이디어 등록</title>
+  <title>아이디어 & 토론 뱅크 - 등록</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <nav>
     <div class="nav-container">
-      <a href="index.html" class="logo">💡 아이디어 뱅크</a>
+      <a href="index.html" class="logo">💡 아이디어 & 토론 뱅크</a>
       <div class="nav-links">
         <a href="index.html">랜덤 뽑기</a>
         <a href="list.html">전체 목록/통계</a>
@@ -20,7 +20,7 @@
 
   <div class="container">
     <div class="card">
-      <h2>✍️ 새 아이디어 등록하기</h2>
+      <h2>✍️ 새 아이디어 / 토론 주제 등록하기</h2>
       <p style="color:#64748b; margin-bottom:1.5rem;">입력한 내용은 구글 스프레드시트(DB)에 실시간으로 저장됩니다.</p>
       
       <form id="ideaForm">
@@ -28,14 +28,15 @@
         <select id="category" required>
           <option value="코딩">코딩</option>
           <option value="그림/창작">그림/창작</option>
+          <option value="토론/딜레마">토론/딜레마</option>
           <option value="일상/기타">일상/기타</option>
         </select>
 
-        <label>아이디어 제목 *</label>
-        <input type="text" id="title" placeholder="예: 나만의 단어장 웹사이트 만들기" required>
+        <label>제목 *</label>
+        <input type="text" id="title" placeholder="예: 인공지능 저작권 허용해야 할까?" required>
 
         <label>상세 설명 *</label>
-        <textarea id="description" rows="4" placeholder="아이디어에 대한 구체적인 설명을 적어주세요." required></textarea>
+        <textarea id="description" rows="4" placeholder="아이디어 내용이나 토론해 볼 쟁점을 구체적으로 적어주세요." required></textarea>
 
         <label>난이도</label>
         <select id="difficulty">
