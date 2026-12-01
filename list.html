@@ -145,7 +145,7 @@
 
             <div>
               <div class="post-meta">
-                <span>✍️ ${escapeHtml(item.author)} · ${escapeHtml(String(item.date || '').slice(0, 10))}</span>
+                <span>✍️ ${escapeHtml(item.author)} · ${escapeHtml(fmtDate(item.date))}</span>
                 <div class="action-btns">
                   <button class="btn-quote" data-title="${escapeHtml(item.title)}">🔗 인용하기</button>
                   <button class="report-btn" data-row="${rowIndex}"${hasReported(rowIndex) ? ' disabled title="이미 신고한 글입니다"' : ''}>🚨 신고 (${reports})</button>
@@ -258,6 +258,13 @@
       } catch (err) {
         alert('신고 처리 중 오류가 발생했습니다.');
       }
+    }
+
+    // 날짜를 한국 시간 기준 YYYY-MM-DD로 (시트 날짜는 UTC로 와서 앞 10글자만 자르면 하루 전 날짜가 됨)
+    function fmtDate(d) {
+      const t = new Date(d);
+      if (isNaN(t)) return String(d || '').slice(0, 10);
+      return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
     }
 
     // 특수문자 깨짐 방지 유틸리티
