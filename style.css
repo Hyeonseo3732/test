@@ -84,4 +84,5 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #2563eb
   .nav-container { flex-direction: column; align-items: flex-start; }
   .nav-links { width: 100%; justify-content: space-between; }
   .nav-links a { padding: 6px 8px; font-size: 0.82rem; white-space: nowrap; text-align: center; } /* 폰에서 메뉴 글자가 두 줄로 꺾이지 않게 */
+  .tabs { flex-wrap: wrap; overflow-x: visible; } /* 폰에서 카테고리 탭이 오른쪽으로 잘려 보이지 않게 두 줄로 */
 }
